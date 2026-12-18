@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Resume Analyzer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b1020;
+    color: white;
+    padding: 30px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    color: #6c8cff;
+    font-size: 36px;
+}
+
+header p {
+    color: #aaa;
+    margin-top: 10px;
+}
+
+.card {
+    background: #171f35;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #8ca5ff;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    background: #0b1020;
+    border: 1px solid #34415e;
+    border-radius: 8px;
+    color: white;
+}
+
+textarea {
+    height: 130px;
+    resize: vertical;
+}
+
+button {
+    background: #647eff;
+    color: white;
+    padding: 14px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+button:hover {
+    background: #4964e8;
+}
+
+.result {
+    display: none;
+}
+
+.score {
+    font-size: 55px;
+    font-weight: bold;
+    color: #6c8cff;
+    text-align: center;
+    margin: 20px;
+}
+
+.skill {
+    display: inline-block;
+    background: #25365e;
+    color: #9eb4ff;
+    padding: 9px 15px;
+    border-radius: 20px;
+    margin: 5px;
+}
+
+.stat {
+    background: #202b46;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0;
+}
+
+footer {
+    text-align: center;
+    color: #777;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>AI Resume Analyzer</h1>
+    <p>Analyze your resume and improve your career opportunities</p>
+</header>
+
+<div class="card">
+    <h2>Upload Your Resume</h2>
+
+    <input type="file" id="resume" accept=".txt,.pdf">
+
+    <h2>Job Description</h2>
+
+    <textarea id="job"
+    placeholder="Paste your job description here..."></textarea>
+
+    <button onclick="analyzeResume()">Analyze Resume</button>
+</div>
+
+<div class="card result" id="result">
+
+    <h2>Analysis Results</h2>
+
+    <div class="score" id="score">0%</div>
+
+    <div class="stat">
+        <h3>Detected Skills</h3>
+        <div id="skills"></div>
+    </div>
+
+    <div class="stat">
+        <h3>Matched Skills</h3>
+        <p id="matched"></p>
+    </div>
+
+    <div class="stat">
+        <h3>Missing Skills</h3>
+        <p id="missing"></p>
+    </div>
+
+    <div class="stat">
+        <h3>Suggestions</h3>
+        <p id="suggestions"></p>
+    </div>
+
+</div>
+
+<footer>
+    AI Resume Analyzer | Smart Career Assistant
+</footer>
+
+</div>
+
+<script>
+
+async function analyzeResume() {
+
+    const file = document.getElementById("resume").files[0];
+    const job = document.getElementById("job").value.toLowerCase();
+
+    if (!file) {
+        alert("Please upload your resume!");
+        return;
+    }
+
+    if (file.type !== "text/plain") {
+        alert("For this HTML-only demo, please upload a .txt resume file.");
+        return;
+    }
+
+    const text = await file.text();
+    const resumeText = text.toLowerCase();
+
+    const skillList = [
+        "python", "java", "javascript",
+        "html", "css", "react",
+        "node.js", "sql", "mysql",
+        "machine learning", "artificial intelligence",
+        "communication", "teamwork",
+        "data analysis", "flask",
+        "c++", "git"
+    ];
+
+    let detected = skillList.filter(skill =>
+        resumeText.includes(skill)
+    );
+
+    let matched = detected.filter(skill =>
+        job.includes(skill)
+    );
+
+    let missing = skillList.filter(skill =>
+        job.includes(skill) && !resumeText.includes(skill)
+    );
+
+    let score = job.length > 0
+        ? Math.round((matched.length / Math.max(
+            1, new Set(skillList.filter(s => job.includes(s))).size
+          )) * 100)
+        : Math.round((detected.length / skillList.length) * 100);
+
+    document.getElementById("score").innerText =
+        score + "%";
+
+    document.getElementById("skills").innerHTML =
+        detected.length
+        ? detected.map(s => `<span class="skill">${s}</span>`).join("")
+        : "No skills detected";
+
+    document.getElementById("matched").innerText =
+        matched.join(", ") || "No matching skills found";
+
+    document.getElementById("missing").innerText =
+        missing.join(", ") || "No missing skills detected";
+
+    document.getElementById("suggestions").innerText =
+        score >= 70
+        ? "Good match! Keep improving your technical skills."
+        : "Add relevant skills, projects and experience to your resume.";
+
+    document.getElementById("result").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
